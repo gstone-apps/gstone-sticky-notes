@@ -64,7 +64,7 @@ There is no cap on the number of notes, only disk space. One note can hold at mo
 
 Bugs and ideas: gstonestickynotes@proton.me
 
-A tip is welcome but never expected: [Ko-fi](https://ko-fi.com/fletchgstone)
+A tip is welcome but never expected: [Ko-fi](https://ko-fi.com/fletchgstoneapps)
 
 Designed and tested by Fletch, built with the help of Manny and AI coding tools.
 Copyright (C) 2026 Wayne Fletcher. GNU GPL v3 or later.

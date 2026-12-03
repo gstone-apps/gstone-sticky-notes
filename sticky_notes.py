@@ -198,7 +198,7 @@ XDG_AUTOSTART_DESKTOPS = frozenset(
 ICON_SVG = APP_DIR / "gstone.svg"
 APP_NAME = "gStone"
 APP_TITLE = "gStone Sticky Notes"
-APP_VERSION = "1.34.7"
+APP_VERSION = "1.34.8"
 APP_SOURCE = "app"
 # Notes saved by older versions keep the old label. It is not used for a new note.
 QUIET_SOURCES = frozenset({APP_SOURCE, "wayne"})
@@ -6525,7 +6525,7 @@ ABOUT_LICENCE = "Free and open source under the GNU GPL v3 or later."
 ABOUT_USES = "Uses Qt for Python (LGPL) and the Noto Sans font (SIL Open Font Licence)."
 ABOUT_TAGLINE = "Sticky notes done better for your Linux desktop."
 ABOUT_SITE = "https://github.com/gstone-apps/gstone-sticky-notes"
-SUPPORT_URL = "https://ko-fi.com/fletchgstone"
+SUPPORT_URL = "https://ko-fi.com/fletchgstoneapps"
 FEEDBACK_ADDRESS = "gstonestickynotes@proton.me"
 CLOSED_DATABASE_WARNING = (
     "This note could not be saved because the notes file is closed.\n\n"
@@ -7850,7 +7850,7 @@ def run_self_test() -> int:
         if not foreign.is_file():
             raise SystemExit("a unit that is not ours was removed")
         saved_appimage = os.environ.get("APPIMAGE")
-        os.environ["APPIMAGE"] = "/tmp/gStone-1.34.7-x86_64.AppImage"
+        os.environ["APPIMAGE"] = "/tmp/gStone-1.34.8-x86_64.AppImage"
         try:
             launched = launcher_desktop_text()
         finally:
@@ -7858,7 +7858,7 @@ def run_self_test() -> int:
                 os.environ.pop("APPIMAGE", None)
             else:
                 os.environ["APPIMAGE"] = saved_appimage
-        if 'Exec="/tmp/gStone-1.34.7-x86_64.AppImage"' not in launched or "/usr/bin/python3" in launched:
+        if 'Exec="/tmp/gStone-1.34.8-x86_64.AppImage"' not in launched or "/usr/bin/python3" in launched:
             raise SystemExit(f"appimage autostart {launched!r}")
 
         pic_db = Database(home / "pics.db")
@@ -8988,7 +8988,7 @@ def run_self_test() -> int:
 
     _check_welcome(app)
 
-    if APP_VERSION != "1.34.7":
+    if APP_VERSION != "1.34.8":
         raise SystemExit(f"version constant {APP_VERSION}")
     if ABOUT_TAGLINE != "Sticky notes done better for your Linux desktop.":
         raise SystemExit(f"tagline {ABOUT_TAGLINE!r}")
@@ -9014,7 +9014,7 @@ def run_self_test() -> int:
             got = None if label is None else label.text()
             raise SystemExit(f"about {name} {got!r}")
     built = build_date_text()
-    expected_version = "Version 1.34.7" if not built else f"Version 1.34.7 · built {built}"
+    expected_version = "Version 1.34.8" if not built else f"Version 1.34.8 · built {built}"
     version_label = about.findChild(QLabel, "aboutVersion")
     if version_label is None or version_label.text() != expected_version:
         got = None if version_label is None else version_label.text()

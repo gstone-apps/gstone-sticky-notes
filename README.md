@@ -35,7 +35,7 @@ Works on most modern Linux desktops (Mint, Ubuntu, Debian, Fedora, Arch and othe
 
 ## Support
 
-Free to use. A tip is welcome but never expected: [Ko-fi](https://ko-fi.com/fletchgstone)
+Free to use. A tip is welcome but never expected: [Ko-fi](https://ko-fi.com/fletchgstoneapps)
 
 ## Licence
 
