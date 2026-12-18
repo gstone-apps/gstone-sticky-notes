@@ -1,6 +1,6 @@
 # gStone Sticky Notes – Core Edition
 
-Free, simple sticky notes for Linux, with a few extras when you need them.
+Free, feature-rich sticky notes for Linux.
 Additional features are coming in future updates.
 
 ![gStone Sticky Notes](screenshot.png)
