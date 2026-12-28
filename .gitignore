@@ -8,3 +8,8 @@ __pycache__/
 .env
 *.AppImage
 *.zsync
+*-BRIEF*.md
+BRIEF-*.md
+*.ods
+.claude/
+.cursor/

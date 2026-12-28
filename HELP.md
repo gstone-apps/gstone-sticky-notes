@@ -66,5 +66,5 @@ Bugs and ideas: gstonestickynotes@proton.me
 
 A tip is welcome but never expected: [Ko-fi](https://ko-fi.com/fletchgstoneapps)
 
-Designed and tested by Fletch, built with the help of Manny and AI coding tools.
+Designed and tested by Fletch.
 Copyright (C) 2026 Wayne Fletcher. GNU GPL v3 or later.

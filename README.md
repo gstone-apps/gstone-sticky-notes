@@ -39,5 +39,7 @@ Free to use. A tip is welcome but never expected: [Ko-fi](https://ko-fi.com/flet
 
 ## Licence
 
-Designed and tested by Fletch, built with the help of Manny and AI coding tools.
+Designed and tested by Fletch.
 Copyright © 2026 Wayne Fletcher. Free and open source under the GNU GPL v3 or later.
+
+**How these apps are built:** I design and test every app myself, with Cursor and Grok Bot helping write and review the code. Every release is checked by two separate systems, tested on clean machines before it goes up, and the full source code is open on GitHub for anyone to inspect.

@@ -2462,7 +2462,7 @@ _URL_TRAIL = ".,;:!?)]}"
 
 
 def classify_request(body: str) -> str | None:
-    """Bot name when the raw first line is like Manny: check the drive."""
+    """Bot name when the raw first line is like Alex: check the drive."""
     if not isinstance(body, str) or not body:
         return None
     match = _REQUEST_RE.match(body.split("\n", 1)[0])
@@ -6306,7 +6306,7 @@ class EasterEgg(QDialog):
         super().__init__(parent)
         self.setWindowTitle(APP_TITLE)
         self.setModal(True)
-        words = "Fletch & Manny were here"
+        words = "Fletch was here"
         if when:
             words = f"{words}\n{when}"
         words = f"{words}\n\nClick to close"
@@ -6516,10 +6516,7 @@ class StorageHelpDialog(QDialog):
         layout.addWidget(note)
 
 
-ABOUT_CREDIT = (
-    "Designed and tested by Fletch, built with the help of Manny "
-    "and with the help of AI coding tools."
-)
+ABOUT_CREDIT = "Designed and tested by Fletch."
 ABOUT_COPYRIGHT = "Copyright © 2026 Wayne Fletcher"
 ABOUT_LICENCE = "Free and open source under the GNU GPL v3 or later."
 ABOUT_USES = "Uses Qt for Python (LGPL) and the Noto Sans font (SIL Open Font Licence)."
@@ -7433,18 +7430,18 @@ def run_self_test() -> int:
         cfg_file = config_path()
         cfg_before = cfg_file.read_bytes() if cfg_file.is_file() else None
         set_config_values({"word_tags": "true"})
-        request = database.create_note(body="Manny: check the ThinkPad updates")
-        if request.for_bot != "Manny" or request.status != "open" or request.source != APP_SOURCE:
+        request = database.create_note(body="Alex: check the ThinkPad updates")
+        if request.for_bot != "Alex" or request.status != "open" or request.source != APP_SOURCE:
             raise SystemExit(f"request classify {request}")
         database.conn.execute(
             "UPDATE notes SET status = 'done' WHERE id = ?",
             (request.id,),
         )
         database.conn.commit()
-        if not database.update_body(request.id, "Manny: check the ThinkPad updates\nmore"):
+        if not database.update_body(request.id, "Alex: check the ThinkPad updates\nmore"):
             raise SystemExit("update request failed")
         kept = database.get(request.id)
-        if kept is None or kept.status != "done" or kept.for_bot != "Manny":
+        if kept is None or kept.status != "done" or kept.for_bot != "Alex":
             raise SystemExit(f"status not kept {kept}")
         if not database.update_body(request.id, "Grox: check the ThinkPad updates"):
             raise SystemExit("bot change update failed")
@@ -7456,14 +7453,14 @@ def run_self_test() -> int:
         cleared = database.get(request.id)
         if cleared is None or cleared.for_bot is not None or cleared.status is not None:
             raise SystemExit(f"request not cleared {cleared}")
-        unset = database.create_note(body="Manny: from a bot insert")
+        unset = database.create_note(body="Alex: from a bot insert")
         database.conn.execute(
             "UPDATE notes SET for_bot = NULL, status = NULL WHERE id = ?",
             (unset.id,),
         )
         database.conn.commit()
         classified = database.classify_if_unset(database.get(unset.id))
-        if classified.for_bot != "Manny" or classified.status != "open":
+        if classified.for_bot != "Alex" or classified.status != "open":
             raise SystemExit(f"classify unset {classified}")
         if cfg_before is None:
             cfg_file.unlink(missing_ok=True)
@@ -8776,7 +8773,7 @@ def run_self_test() -> int:
     if raced_row is None or "kept" not in raced_row.body:
         raise SystemExit(f"shutdown save lost the text {None if raced_row is None else raced_row.body!r}")
     help_text = batch_controller.storage_help_text()
-    for banned in ("wayne", "fletch", "Manny", "Cody", "Grox"):
+    for banned in ("wayne", "fletch", "BotA", "BotB", "Grox"):
         if banned.lower() in help_text.lower():
             raise SystemExit(f"help text names someone {banned}")
     if "Where your notes are kept" not in help_text or "Save as PDF (keeps pictures)" not in help_text:
@@ -8992,10 +8989,7 @@ def run_self_test() -> int:
         raise SystemExit(f"version constant {APP_VERSION}")
     if ABOUT_TAGLINE != "Sticky notes done better for your Linux desktop.":
         raise SystemExit(f"tagline {ABOUT_TAGLINE!r}")
-    if ABOUT_CREDIT != (
-        "Designed and tested by Fletch, built with the help of Manny "
-        "and with the help of AI coding tools."
-    ):
+    if ABOUT_CREDIT != "Designed and tested by Fletch.":
         raise SystemExit("credit wording")
     about = AboutDialog(None)
     if about.windowTitle() != "About gStone":
