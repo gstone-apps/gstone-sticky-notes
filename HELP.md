@@ -2,11 +2,18 @@
 
 Your notes stay on this computer and nothing is sent anywhere.
 
+![How gStone Sticky Notes works: write a note, stick it on your desktop, it saves automatically, and it comes back where you left it.](docs/diagrams/how-it-works.png)
+
 ## Getting started
 
-Download the AppImage from Releases, right-click it, open Properties, and tick **Allow executing as program**. Then double-click it to start.
+1. Download the AppImage from Releases.
+2. Right-click it, open Properties, and tick **Allow executing as program**.
+3. Double-click it to start.
+4. Type on the note. It saves as you type, and it opens in the same place next time.
 
-Notes save as you type and reopen where you left them. You can change the note and text colours on each note.
+You can change the note colour and the text colour on each note.
+
+To open this guide from the app, click the tray icon or **All**, then choose **Help**.
 
 To start the app when you log in, open the All menu and choose **Start at login**.
 
@@ -62,7 +69,7 @@ There is no cap on the number of notes, only disk space. One note can hold at mo
 
 ## Feedback
 
-Bugs and ideas: gstonestickynotes@proton.me
+Bugs and ideas: gstoneapps@protonmail.com
 
 A tip is welcome but never expected: [Ko-fi](https://ko-fi.com/fletchgstoneapps)
 

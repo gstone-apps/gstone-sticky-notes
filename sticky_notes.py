@@ -157,6 +157,7 @@ try:
         QSizePolicy,
         QSpinBox,
         QSystemTrayIcon,
+        QTextBrowser,
         QTextEdit,
         QToolButton,
         QVBoxLayout,
@@ -196,9 +197,11 @@ XDG_AUTOSTART_DESKTOPS = frozenset(
     {"KDE", "GNOME", "XFCE", "X-Cinnamon", "MATE", "LXQt", "LXDE", "Unity", "Budgie"}
 )
 ICON_SVG = APP_DIR / "gstone.svg"
+HOW_IT_WORKS_PNG = "how-it-works.png"
+HELP_MD = APP_DIR / "HELP.md"
 APP_NAME = "gStone"
 APP_TITLE = "gStone Sticky Notes"
-APP_VERSION = "1.34.8"
+APP_VERSION = "1.35.0"
 APP_SOURCE = "app"
 # Notes saved by older versions keep the old label. It is not used for a new note.
 QUIET_SOURCES = frozenset({APP_SOURCE, "wayne"})
@@ -4469,6 +4472,55 @@ def note_icon() -> QIcon:
     return icon
 
 
+def how_it_works_png_candidates() -> list[Path]:
+    """Places the how-it-works diagram may live, source tree first."""
+    paths = [
+        APP_DIR / "docs" / "diagrams" / HOW_IT_WORKS_PNG,
+        APP_DIR / HOW_IT_WORKS_PNG,
+    ]
+    appdir = os.environ.get("APPDIR", "").strip()
+    if appdir and Path(appdir).is_absolute():
+        root = Path(appdir)
+        paths.extend(
+            [
+                root / "opt" / "app" / "docs" / "diagrams" / HOW_IT_WORKS_PNG,
+                root / "opt" / "app" / HOW_IT_WORKS_PNG,
+            ]
+        )
+    return paths
+
+
+def find_how_it_works_png() -> Path | None:
+    for path in how_it_works_png_candidates():
+        try:
+            if path.is_file():
+                return path
+        except OSError:
+            continue
+    return None
+
+
+def help_markdown_text() -> str:
+    """The Help guide, from HELP.md when that file is beside the app."""
+    try:
+        text = HELP_MD.read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        text = (
+            "# gStone Sticky Notes - Help\n\n"
+            "Your notes stay on this computer and nothing is sent anywhere.\n\n"
+            "Type on a note. It saves as you type, and it opens in the same place next time.\n\n"
+            f"Bugs and ideas: {FEEDBACK_ADDRESS}\n"
+        )
+    diagram_image = f"](docs/diagrams/{HOW_IT_WORKS_PNG})"
+    lines = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("![") and stripped.endswith(diagram_image):
+            continue
+        lines.append(line)
+    return "\n".join(lines).strip() + "\n"
+
+
 def draw_note_pixmap(size: int) -> QPixmap:
     pixmap = QPixmap(size, size)
     pixmap.fill(Qt.GlobalColor.transparent)
@@ -5950,6 +6002,7 @@ class Controller:
             login.setChecked(login_start_enabled(Path.home(), method))
             login.triggered.connect(lambda checked=False: self.set_login_start(bool(checked)))
             menu.addSeparator()
+        menu.addAction("Help", lambda: self.show_help(origin))
         menu.addAction("Report a bug or idea", lambda: self.report_feedback(origin))
         menu.addAction("Support gStone", lambda: self.open_support(origin))
         menu.addAction("About gStone", lambda: self.show_about(origin))
@@ -6226,6 +6279,9 @@ class Controller:
 
     def show_database_help(self, parent: QWidget | None) -> None:
         StorageHelpDialog(self.storage_facts(), parent).exec()
+
+    def show_help(self, parent: QWidget | None) -> None:
+        HelpDialog(parent).exec()
 
     def show_about(self, parent: QWidget | None) -> None:
         AboutDialog(parent).exec()
@@ -6516,6 +6572,92 @@ class StorageHelpDialog(QDialog):
         layout.addWidget(note)
 
 
+class HelpDialog(QDialog):
+    """The plain-English Help guide, with the how-it-works picture at the top."""
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("helpGuide")
+        self.setWindowTitle("Help")
+        self.setModal(True)
+        self.setFont(note_font(10))
+        self.setWindowIcon(note_icon())
+        self.setStyleSheet(
+            f"""
+            QDialog#helpGuide {{ background: {DEFAULT_BG}; color: {DEFAULT_FG}; }}
+            QLabel {{ color: {DEFAULT_FG}; background: transparent; }}
+            QTextBrowser#helpGuideText {{
+                background: {DEFAULT_BG};
+                color: {DEFAULT_FG};
+                border: none;
+            }}
+            QPushButton#helpGuideOk {{
+                background: transparent;
+                color: {DEFAULT_FG};
+                border: none;
+                border-radius: 4px;
+                padding: 6px 18px;
+            }}
+            QPushButton#helpGuideOk:pressed {{ background: rgba(0, 0, 0, 0.08); }}
+            """
+        )
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(22, 18, 22, 16)
+        layout.setSpacing(8)
+
+        heading_font = note_font(12)
+        heading_font.setBold(True)
+        top = QHBoxLayout()
+        top.setSpacing(12)
+        icon = QLabel()
+        icon.setObjectName("helpGuideIcon")
+        icon.setPixmap(note_icon().pixmap(48, 48))
+        icon.setFixedSize(48, 48)
+        top.addWidget(icon, 0, Qt.AlignmentFlag.AlignTop)
+        heading = QLabel("How to use gStone Sticky Notes")
+        heading.setObjectName("helpGuideHeading")
+        heading.setFont(heading_font)
+        top.addWidget(heading, 1, Qt.AlignmentFlag.AlignVCenter)
+        layout.addLayout(top)
+
+        picture = find_how_it_works_png()
+        diagram = QLabel()
+        diagram.setObjectName("helpGuideDiagram")
+        diagram.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        if picture is not None:
+            loaded = QPixmap(str(picture))
+            if not loaded.isNull():
+                diagram.setPixmap(
+                    loaded.scaledToWidth(640, Qt.TransformationMode.SmoothTransformation)
+                )
+        layout.addWidget(diagram)
+
+        body = QTextBrowser()
+        body.setObjectName("helpGuideText")
+        body.setOpenExternalLinks(True)
+        body.setFont(note_font(10))
+        body.setMarkdown(help_markdown_text())
+        body.setMinimumHeight(280)
+        layout.addWidget(body, 1)
+
+        ok = QPushButton("OK")
+        ok.setObjectName("helpGuideOk")
+        ok.setFlat(True)
+        ok.setIcon(QIcon())
+        ok.setFont(note_font(10))
+        ok.setDefault(True)
+        ok.setAutoDefault(True)
+        ok.clicked.connect(self.accept)
+        buttons = QHBoxLayout()
+        buttons.addStretch(1)
+        buttons.addWidget(ok)
+        layout.addSpacing(6)
+        layout.addLayout(buttons)
+
+        self.setMinimumWidth(700)
+        self.resize(740, 620)
+
+
 ABOUT_CREDIT = "Designed and tested by Fletch."
 ABOUT_COPYRIGHT = "Copyright © 2026 Wayne Fletcher"
 ABOUT_LICENCE = "Free and open source under the GNU GPL v3 or later."
@@ -6523,7 +6665,7 @@ ABOUT_USES = "Uses Qt for Python (LGPL) and the Noto Sans font (SIL Open Font Li
 ABOUT_TAGLINE = "Sticky notes done better for your Linux desktop."
 ABOUT_SITE = "https://github.com/gstone-apps/gstone-sticky-notes"
 SUPPORT_URL = "https://ko-fi.com/fletchgstoneapps"
-FEEDBACK_ADDRESS = "gstonestickynotes@proton.me"
+FEEDBACK_ADDRESS = "gstoneapps@protonmail.com"
 CLOSED_DATABASE_WARNING = (
     "This note could not be saved because the notes file is closed.\n\n"
     "Your typing is still on screen. Copy it if you need to keep it."
@@ -7847,7 +7989,7 @@ def run_self_test() -> int:
         if not foreign.is_file():
             raise SystemExit("a unit that is not ours was removed")
         saved_appimage = os.environ.get("APPIMAGE")
-        os.environ["APPIMAGE"] = "/tmp/gStone-1.34.8-x86_64.AppImage"
+        os.environ["APPIMAGE"] = "/tmp/gStone-1.35.0-x86_64.AppImage"
         try:
             launched = launcher_desktop_text()
         finally:
@@ -7855,7 +7997,7 @@ def run_self_test() -> int:
                 os.environ.pop("APPIMAGE", None)
             else:
                 os.environ["APPIMAGE"] = saved_appimage
-        if 'Exec="/tmp/gStone-1.34.8-x86_64.AppImage"' not in launched or "/usr/bin/python3" in launched:
+        if 'Exec="/tmp/gStone-1.35.0-x86_64.AppImage"' not in launched or "/usr/bin/python3" in launched:
             raise SystemExit(f"appimage autostart {launched!r}")
 
         pic_db = Database(home / "pics.db")
@@ -8653,7 +8795,7 @@ def run_self_test() -> int:
     if "Settings file…" not in menu_labels:
         raise SystemExit(f"settings action missing {menu_labels}")
     labelled = [text for text in menu_labels if text]
-    if labelled[-4:] != ["Report a bug or idea", "Support gStone", "About gStone", "Quit"]:
+    if labelled[-5:] != ["Help", "Report a bug or idea", "Support gStone", "About gStone", "Quit"]:
         raise SystemExit(f"menu order {labelled!r}")
     line = batch.create_note(body="word")
     line_window = batch_controller._create_window(line)
@@ -8832,6 +8974,22 @@ def run_self_test() -> int:
     help_dialog.deleteLater()
     app.processEvents()
 
+    guide = HelpDialog(None)
+    guide_heading = guide.findChild(QLabel, "helpGuideHeading")
+    guide_diagram = guide.findChild(QLabel, "helpGuideDiagram")
+    guide_text = guide.findChild(QTextBrowser, "helpGuideText")
+    guide_ok = guide.findChild(QPushButton, "helpGuideOk")
+    if guide_heading is None or guide_heading.text() != "How to use gStone Sticky Notes":
+        raise SystemExit("help guide heading")
+    if guide_diagram is None or guide_diagram.pixmap() is None or guide_diagram.pixmap().isNull():
+        raise SystemExit("help guide has no diagram")
+    if guide_text is None or FEEDBACK_ADDRESS not in guide_text.toPlainText():
+        raise SystemExit("help guide missing the feedback address")
+    if guide_ok is None or guide_ok.text() != "OK":
+        raise SystemExit("help guide OK button")
+    guide.deleteLater()
+    app.processEvents()
+
     config_file = config_path()
     config_before = config_file.read_bytes() if config_file.is_file() else None
     try:
@@ -8985,8 +9143,10 @@ def run_self_test() -> int:
 
     _check_welcome(app)
 
-    if APP_VERSION != "1.34.8":
+    if APP_VERSION != "1.35.0":
         raise SystemExit(f"version constant {APP_VERSION}")
+    if FEEDBACK_ADDRESS != "gstoneapps@protonmail.com":
+        raise SystemExit(f"feedback address {FEEDBACK_ADDRESS!r}")
     if ABOUT_TAGLINE != "Sticky notes done better for your Linux desktop.":
         raise SystemExit(f"tagline {ABOUT_TAGLINE!r}")
     if ABOUT_CREDIT != "Designed and tested by Fletch.":
@@ -9008,7 +9168,7 @@ def run_self_test() -> int:
             got = None if label is None else label.text()
             raise SystemExit(f"about {name} {got!r}")
     built = build_date_text()
-    expected_version = "Version 1.34.8" if not built else f"Version 1.34.8 · built {built}"
+    expected_version = "Version 1.35.0" if not built else f"Version 1.35.0 · built {built}"
     version_label = about.findChild(QLabel, "aboutVersion")
     if version_label is None or version_label.text() != expected_version:
         got = None if version_label is None else version_label.text()
