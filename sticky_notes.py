@@ -201,7 +201,7 @@ HOW_IT_WORKS_PNG = "how-it-works.png"
 HELP_MD = APP_DIR / "HELP.md"
 APP_NAME = "gStone"
 APP_TITLE = "gStone Sticky Notes"
-APP_VERSION = "1.35.0"
+APP_VERSION = "1.35.1"
 APP_SOURCE = "app"
 # Notes saved by older versions keep the old label. It is not used for a new note.
 QUIET_SOURCES = frozenset({APP_SOURCE, "wayne"})
@@ -7989,7 +7989,7 @@ def run_self_test() -> int:
         if not foreign.is_file():
             raise SystemExit("a unit that is not ours was removed")
         saved_appimage = os.environ.get("APPIMAGE")
-        os.environ["APPIMAGE"] = "/tmp/gStone-1.35.0-x86_64.AppImage"
+        os.environ["APPIMAGE"] = "/tmp/gStone-1.35.1-x86_64.AppImage"
         try:
             launched = launcher_desktop_text()
         finally:
@@ -7997,7 +7997,7 @@ def run_self_test() -> int:
                 os.environ.pop("APPIMAGE", None)
             else:
                 os.environ["APPIMAGE"] = saved_appimage
-        if 'Exec="/tmp/gStone-1.35.0-x86_64.AppImage"' not in launched or "/usr/bin/python3" in launched:
+        if 'Exec="/tmp/gStone-1.35.1-x86_64.AppImage"' not in launched or "/usr/bin/python3" in launched:
             raise SystemExit(f"appimage autostart {launched!r}")
 
         pic_db = Database(home / "pics.db")
@@ -9143,7 +9143,7 @@ def run_self_test() -> int:
 
     _check_welcome(app)
 
-    if APP_VERSION != "1.35.0":
+    if APP_VERSION != "1.35.1":
         raise SystemExit(f"version constant {APP_VERSION}")
     if FEEDBACK_ADDRESS != "gstoneapps@protonmail.com":
         raise SystemExit(f"feedback address {FEEDBACK_ADDRESS!r}")
@@ -9168,7 +9168,7 @@ def run_self_test() -> int:
             got = None if label is None else label.text()
             raise SystemExit(f"about {name} {got!r}")
     built = build_date_text()
-    expected_version = "Version 1.35.0" if not built else f"Version 1.35.0 · built {built}"
+    expected_version = "Version 1.35.1" if not built else f"Version 1.35.1 · built {built}"
     version_label = about.findChild(QLabel, "aboutVersion")
     if version_label is None or version_label.text() != expected_version:
         got = None if version_label is None else version_label.text()
