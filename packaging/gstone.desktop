@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=gStone Sticky Notes
+Comment=Desktop notes stored on this computer
+Exec=gstone
+Icon=gstone
+Terminal=false
+Categories=Utility;
+StartupNotify=true
+StartupWMClass=gstone
+X-AppImage-Version=1.35.1
