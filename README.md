@@ -3,6 +3,8 @@
 Free, feature-rich sticky notes for Linux.
 Additional features are coming in future updates.
 
+More gStone apps: https://gstone-apps.github.io/
+
 ![How gStone Sticky Notes works: write a note, stick it on your desktop, it saves automatically, and it comes back where you left it.](docs/diagrams/how-it-works.png)
 
 ![gStone Sticky Notes](screenshot.png)
